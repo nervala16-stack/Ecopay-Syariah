@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcopaySyariah | Smart Dashboard Premium</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-page">
+
+<div id="toastContainer" class="toast-container"></div>
+<div id="loadingOverlay" class="loading-overlay" style="display:none;">
+    <div class="spinner"></div>
+    <p>Memproses...</p>
+</div>
+
+<div id="pinModal" class="modal-overlay" style="display:none;">
+  <div class="modal-content">
+    <h3><i class="fas fa-shield-alt"></i> Keamanan PIN</h3>
+    <p>Konfirmasi transaksi (Default: 123456)</p>
+    <input type="password" id="pinInput" maxlength="6" class="pin-field">
+    <div class="modal-btns">
+      <button onclick="closeModal('pinModal')" class="btn-cancel">Batal</button>
+      <button id="confirmPinBtn" class="btn-confirm">Konfirmasi</button>
+    </div>
+  </div>
+</div>
+
+<div id="qrisModal" class="modal-overlay" style="display:none;">
+  <div class="modal-content qris-content">
+    <h3>Scan QRIS Syariah</h3>
+    <div class="qris-scanner">
+      <div class="scanner-line"></div>
+      <i class="fas fa-qrcode"></i>
+    </div>
+    <p>Arahkan kamera ke kode QRIS</p>
+    <input type="text" id="qrisCode" placeholder="Masukkan Nama Merchant" class="form-input">
+    <div class="modal-btns">
+      <button onclick="closeModal('qrisModal')" class="btn-cancel">Batal</button>
+      <button onclick="processQRIS()" class="btn-confirm">Bayar Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<div id="loanModal" class="modal-overlay" style="display:none;">
+  <div class="modal-content">
+    <h3>Ajukan Pembiayaan 🌿</h3>
+    <input type="number" id="loanAmount" placeholder="Nominal Rp (Min 500rb)" class="form-input">
+    <select id="loanTenor" class="form-input">
+      <option value="3">3 Bulan</option>
+      <option value="6">6 Bulan</option>
+      <option value="12">12 Bulan</option>
+    </select>
+    <div id="loanCalculation" class="calc-box"></div>
+    <div class="modal-btns">
+      <button onclick="closeModal('loanModal')" class="btn-cancel">Batal</button>
+      <button onclick="submitLoan()" class="btn-confirm">Ajukan</button>
+    </div>
+  </div>
+</div>
+
+<div id="zakatModal" class="modal-overlay" style="display:none;">
+  <div class="modal-content">
+    <h3>Tunaikan Ziswaf 🤲</h3>
+    <select id="zakatType" class="form-input">
+      <option value="Zakat Maal">Zakat Maal</option>
+      <option value="Infaq">Infaq & Sedekah</option>
+      <option value="Wakaf">Wakaf Tunai</option>
+    </select>
+    <input type="number" id="zakatAmount" placeholder="Nominal Rp" class="form-input">
+    <div class="modal-btns">
+      <button onclick="closeModal('zakatModal')" class="btn-cancel">Batal</button>
+      <button onclick="submitZakat()" class="btn-confirm">Tunaikan</button>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-layout">
+  
+  <aside class="sidebar-left">
+    <div class="logo-area"><strong>Eco<span>Syariah</span></strong></div>
+    <nav class="side-nav">
+      <a href="#" class="active"><i class="fas fa-home"></i> Beranda</a>
+      <a href="riwayat.html"><i class="fas fa-exchange-alt"></i> Transaksi</a>
+      <a href="#"><i class="fas fa-piggy-bank"></i> Tabungan</a>
+      <a href="#"><i class="fas fa-user-shield"></i> Keamanan</a>
+      <a href="#"><i class="fas fa-cog"></i> Pengaturan</a>
+    </nav>
+    <button onclick="logout()" class="btn-logout-side"><i class="fas fa-sign-out-alt"></i> Keluar</button>
+  </aside>
+
+  <main class="main-content">
+    <header class="mobile-header">
+      <strong>Eco<span>Syariah</span></strong>
+      <button onclick="logout()"><i class="fas fa-power-off"></i></button>
+    </header>
+
+    <div class="saldo-card">
+      <div class="card-user">
+        <span id="userNameDisplay">USER</span>
+        <span class="badge">SYARIAH PREMIUM</span>
+      </div>
+      <div class="card-balance">
+        <small>Saldo Tunai</small>
+        <h1 id="balance">Rp 0</h1>
+      </div>
+      <div class="card-limit">
+        <div class="limit-info">
+          <small>Limit Paylater (Murabahah)</small>
+          <span id="creditLimit">Rp 0</span>
+        </div>
+        <div class="progress-bg"><div id="limitProgress" class="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="insight-card">
+      <div class="insight-head">
+        <strong><i class="fas fa-chart-pie"></i> Smart Insight</strong>
+        <span id="financialStatus" class="status-tag green">Hemat</span>
+      </div>
+      <div class="insight-body">
+        <div class="budget-label">
+          <span>Pengeluaran Bulan Ini</span>
+          <strong id="totalExpense">Rp 0</strong>
+        </div>
+        <div class="mini-bar-bg"><div id="expenseBar" class="mini-bar-fill"></div></div>
+        <p id="insightText"><i class="fas fa-lightbulb"></i> Keuangan Anda terpantau aman.</p>
+      </div>
+    </div>
+
+    <div class="grid-menu">
+      <button onclick="openTopUpMenu()" class="m-item"><div class="m-icon bg-g"><i class="fas fa-plus"></i></div><span>Top Up</span></button>
+      <button onclick="openTransferMenu()" class="m-item"><div class="m-icon bg-b"><i class="fas fa-paper-plane"></i></div><span>Transfer</span></button>
+      <button onclick="openBayarMenu()" class="m-item"><div class="m-icon bg-o"><i class="fas fa-shopping-bag"></i></div><span>Bayar</span></button>
+      <button onclick="openLoanMenu()" class="m-item"><div class="m-icon bg-d"><i class="fas fa-hand-holding-usd"></i></div><span>Pinjaman</span></button>
+      <button onclick="openZakatMenu()" class="m-item"><div class="m-icon bg-v"><i class="fas fa-heart"></i></div><span>Ziswaf</span></button>
+      <button onclick="window.location.href='riwayat.html'" class="m-item"><div class="m-icon bg-p"><i class="fas fa-list"></i></div><span>Riwayat</span></button>
+    </div>
+
+    <div class="activity-section">
+      <h3>Aktivitas Terbaru</h3>
+      <div id="transactionList"></div>
+    </div>
+  </main>
+
+  <aside class="sidebar-right">
+    <div class="profile-preview">
+      <div class="avatar-circle"><i class="fas fa-user-circle"></i></div>
+      <h4 id="sideUserName">User Name</h4>
+      <p>Platinum Member</p>
+      
+      <button onclick="openQRIS()" class="btn-qris-sidebar">
+        <i class="fas fa-qrcode"></i> Scan QRIS
+      </button>
+    </div>
+
+    <div class="promo-card">
+      <small>OFFER</small>
+      <p>Beli gadget pakai <strong>Paylater Murabahah</strong>, cashback s/d Rp 100rb!</p>
+      <button class="btn-promo-mini">Cek Promo</button>
+    </div>
+
+    <div class="support-card">
+      <i class="fas fa-headset"></i>
+      <p>Butuh bantuan?</p>
+      <button onclick="showToast('Menghubungkan CS...', 'success')">Hubungi CS</button>
+    </div>
+  </aside>
+
+</div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcopaySyariah | Login</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="login-page">
+  <main class="auth-card">
+    <h1 class="auth-logo">Ecopay<span>Syariah</span></h1>
+    <h2 id="authTitle">Masuk</h2>
+
+    <form id="authForm">
+      <input type="text" id="email" placeholder="Email atau No. HP" required />
+      <input type="password" id="password" placeholder="Kata Sandi" required />
+
+      <input
+        type="password"
+        id="confirmPassword"
+        placeholder="Konfirmasi Kata Sandi"
+        style="display:none"
+      />
+
+      <div class="terms" id="termsBox" style="display:none">
+        <label>
+          <input type="checkbox" id="agree" /> Saya setuju syarat & ketentuan
+        </label>
+      </div>
+
+      <button type="submit" id="submitBtn">Masuk</button>
+    </form>
+
+    <p class="auth-switch">
+      <span id="promptText">Belum punya akun?</span>
+      <a href="#" id="toggleAuth">Daftar</a>
+    </p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
